@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receptive AI - Seed Round Readiness Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #ffffff;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2C8C99, #4ECDC4, #C44B8B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header .period {
+    font-size: 13px;
+    color: #2C8C99;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .top-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .this-week-card {
+    background: #f8f9fb;
+    border: 1px solid #e8ecf0;
+    border-radius: 16px;
+    padding: 22px 24px 14px;
+    margin-bottom: 18px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    margin-bottom: 22px;
+  }
+
+  .section-heading::before,
+  .section-heading::after {
+    content: '';
+    height: 1px;
+    background: #2C8C99;
+    flex: 1;
+    opacity: 0.75;
+  }
+
+  .section-heading h2 {
+    color: #2C8C99;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .weekly-layout {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 18px;
+  }
+
+  .weekly-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .chart-column {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    background: #f8f9fb;
+    border: 1px solid #e8ecf0;
+    border-radius: 16px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card.compact { padding: 18px 20px; }
+  .card.chart-card { padding: 20px 22px 18px; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card.discovery::before { background: linear-gradient(90deg, #2C8C99, #4ECDC4); }
+  .card.closed::before { background: linear-gradient(90deg, #6B2D7B, #C44B8B); }
+  .card.revenue::before { background: linear-gradient(90deg, #C44B8B, #6B2D7B); }
+  .card.fundraise::before { background: linear-gradient(90deg, #2C8C99, #5DADE2); }
+  .card.customers::before { background: linear-gradient(90deg, #4ECDC4, #7BE0D0); }
+  .card.acv::before { background: linear-gradient(90deg, #5DADE2, #2C8C99); }
+
+  .card-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .card-value {
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    text-align: center;
+  }
+
+  .compact .card-value { font-size: 32px; }
+
+  .card.discovery .card-value { color: #2C8C99; }
+  .card.closed .card-value { color: #C44B8B; }
+  .card.revenue .card-value { color: #C44B8B; }
+  .card.fundraise .card-value { color: #2C8C99; }
+  .card.customers .card-value { color: #4ECDC4; }
+  .card.acv .card-value { color: #5DADE2; }
+
+  .card-sub {
+    font-size: 14px;
+    color: #1a1a2e;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e8ecf0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .card.discovery .progress-fill { background: linear-gradient(90deg, #2C8C99, #4ECDC4); }
+  .card.closed .progress-fill { background: linear-gradient(90deg, #6B2D7B, #C44B8B); }
+  .card.revenue .progress-fill { background: linear-gradient(90deg, #C44B8B, #6B2D7B); }
+  .card.fundraise .progress-fill { background: linear-gradient(90deg, #2C8C99, #5DADE2); }
+  .card.customers .progress-fill { background: linear-gradient(90deg, #4ECDC4, #7BE0D0); }
+  .card.acv .progress-fill { background: linear-gradient(90deg, #5DADE2, #2C8C99); }
+
+  .progress-label {
+    font-size: 12px;
+    color: #1a1a2e;
+    text-align: right;
+  }
+
+  .founder-panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .founder-panel-title.disc-title { color: #1a1a2e; }
+  .founder-panel-title.closed-title { color: #1a1a2e; }
+
+  .founder-panel {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    height: 160px;
+    position: relative;
+  }
+
+  .target-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed #1a1a2e;
+    z-index: 1;
+  }
+
+  .target-label {
+    position: absolute;
+    right: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1a1a2e;
+    transform: translateY(-14px);
+  }
+
+  .founder-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+    flex: 1;
+  }
+
+  .founder-bar-wrap {
+    height: 130px;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .founder-bar {
+    width: 36px;
+    border-radius: 6px 6px 0 0;
+    min-height: 4px;
+    transition: height 1s ease;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .founder-bar:hover::after {
+    content: attr(data-val);
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a2e;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .founder-bar.disc-bar { background: linear-gradient(180deg, #4ECDC4, #2C8C99); }
+  .founder-bar.closed-bar { background: linear-gradient(180deg, #C44B8B, #6B2D7B); }
+
+  .founder-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+
+  .founder-num {
+    font-size: 18px;
+    color: #1a1a2e;
+    font-weight: 700;
+  }
+
+  .settings-btn {
+    background: #f0f2f5;
+    border: 1px solid #e0e4e8;
+    color: #2C8C99;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .settings-btn:hover {
+    background: #e8ecf0;
+    border-color: #2C8C99;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,26,46,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #fff;
+    border: 1px solid #e0e4e8;
+    border-radius: 16px;
+    padding: 32px;
+    width: 520px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  .modal h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #2C8C99, #C44B8B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8a95a5;
+    margin-bottom: 5px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 14px;
+    background: #f8f9fb;
+    border: 1px solid #e0e4e8;
+    border-radius: 8px;
+    color: #1a1a2e;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .form-group input:focus,
+  .founder-input-grid input:focus {
+    outline: none;
+    border-color: #4ECDC4;
+    box-shadow: 0 0 0 3px #4ECDC420;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    border: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #2C8C99, #4ECDC4);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: #f0f2f5;
+    color: #8a95a5;
+    border: 1px solid #e0e4e8;
+  }
+
+  .section-divider {
+    margin: 18px 0;
+    border-top: 1px solid #e8ecf0;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2C8C99;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .founder-input-grid {
+    display: grid;
+    grid-template-columns: 100px 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .founder-input-grid span { font-size: 13px; color: #1a1a2e; font-weight: 500; }
+
+  .founder-input-grid input {
+    padding: 8px 10px;
+    background: #f8f9fb;
+    border: 1px solid #e0e4e8;
+    border-radius: 6px;
+    color: #1a1a2e;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+  }
+
+  .founder-input-header {
+    display: grid;
+    grid-template-columns: 100px 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .founder-input-header span {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8a95a5;
+  }
+
+  @media (max-width: 1100px) {
+    .top-grid { grid-template-columns: repeat(2, 1fr); }
+    .weekly-layout { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 16px; }
+    .header { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .top-grid, .weekly-kpis { grid-template-columns: 1fr; }
+    .section-heading h2 { font-size: 18px; }
+    .card-value { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Seed Round Readiness Tracker</h1>
+    <div class="period" id="periodLabel"></div>
+  </div>
+  <button class="settings-btn" onclick="openSettings()">⚙️ Update Numbers</button>
+</div>
+
+<div class="top-grid">
+  <div class="card revenue">
+    <div class="card-label">MRR (Current)</div>
+    <div class="card-value" id="mrrValue" style="font-size: 32px;">$0</div>
+    <div class="card-sub" id="mrrSub">of $30,000 goal</div>
+    <div class="progress-bar"><div class="progress-fill" id="mrrProgress"></div></div>
+    <div class="progress-label" id="mrrPercent">0%</div>
+  </div>
+
+  <div class="card fundraise">
+    <div class="card-label">Toward Seed (ARR)</div>
+    <div class="card-value" id="seedValue" style="font-size: 32px;">$0</div>
+    <div class="card-sub" id="seedSub">of $360K target</div>
+    <div class="progress-bar"><div class="progress-fill" id="seedProgress"></div></div>
+    <div class="progress-label" id="seedPercent">0%</div>
+  </div>
+
+  <div class="card customers">
+    <div class="card-label">Paying Customers</div>
+    <div class="card-value" id="custValue" style="font-size: 32px;">0</div>
+    <div class="card-sub" id="custSub">of 60 target</div>
+    <div class="progress-bar"><div class="progress-fill" id="custProgress"></div></div>
+    <div class="progress-label" id="custPercent">0%</div>
+  </div>
+
+  <div class="card acv">
+    <div class="card-label">Avg Contract Value</div>
+    <div class="card-value" id="acvValue" style="font-size: 32px;">$0</div>
+    <div class="card-sub" id="acvSub">target $500/mo</div>
+    <div class="progress-bar"><div class="progress-fill" id="acvProgress"></div></div>
+    <div class="progress-label" id="acvPercent">--</div>
+  </div>
+</div>
+
+<div class="this-week-card">
+  <div class="section-heading"><h2>THIS WEEK</h2></div>
+
+  <div class="weekly-layout">
+    <div class="weekly-kpis">
+      <div class="card discovery compact">
+        <div class="card-label">Current Week - Discovery Calls (Team)</div>
+        <div class="card-value" id="discWeek">0</div>
+        <div class="card-sub" id="discWeekSub">of 34 team goal</div>
+        <div class="progress-bar"><div class="progress-fill" id="discWeekProgress"></div></div>
+        <div class="progress-label" id="discWeekPercent">0%</div>
+      </div>
+
+      <div class="card closed compact">
+        <div class="card-label">Current Week - Closed Won (Team)</div>
+        <div class="card-value" id="closedWeek">0</div>
+        <div class="card-sub" id="closedWeekSub">of 5 team goal</div>
+        <div class="progress-bar"><div class="progress-fill" id="closedWeekProgress"></div></div>
+        <div class="progress-label" id="closedWeekPercent">0%</div>
+      </div>
+
+      <div class="card discovery compact">
+        <div class="card-label">LinkedIn Invites Sent</div>
+        <div class="card-value" id="linkedinInvitesValue">0</div>
+        <div class="card-sub" id="linkedinInvitesSub">of 0 target</div>
+        <div class="progress-bar"><div class="progress-fill" id="linkedinInvitesProgress"></div></div>
+        <div class="progress-label" id="linkedinInvitesPercent">0%</div>
+      </div>
+
+      <div class="card discovery compact">
+        <div class="card-label">Accepted Connections</div>
+        <div class="card-value" id="acceptedConnectionsValue">0</div>
+        <div class="card-sub" id="acceptedConnectionsSub">of 0 target</div>
+        <div class="progress-bar"><div class="progress-fill" id="acceptedConnectionsProgress"></div></div>
+        <div class="progress-label" id="acceptedConnectionsPercent">0%</div>
+      </div>
+
+      <div class="card discovery compact">
+        <div class="card-label">Acceptance Rate</div>
+        <div class="card-value" id="acceptanceRateValue">0%</div>
+        <div class="card-sub">Accepted ÷ Invites Sent</div>
+        <div class="progress-bar"><div class="progress-fill" id="acceptanceRateProgress"></div></div>
+        <div class="progress-label" id="acceptanceRatePercent">0%</div>
+      </div>
+
+      <div class="card closed compact">
+        <div class="card-label">Invite-to-Close Rate</div>
+        <div class="card-value" id="inviteToCloseValue">0%</div>
+        <div class="card-sub">Closed Won ÷ Invites Sent</div>
+        <div class="progress-bar"><div class="progress-fill" id="inviteToCloseProgress"></div></div>
+        <div class="progress-label" id="inviteToClosePercent">0%</div>
+      </div>
+    </div>
+
+    <div class="chart-column">
+      <div class="card discovery chart-card">
+        <div class="card-label">Founder Performance - Discovery Calls</div>
+        <div class="founder-panel-title disc-title">Target: 9 each / 34 team</div>
+        <div class="founder-panel" id="discPanel"></div>
+      </div>
+
+      <div class="card closed chart-card">
+        <div class="card-label">Founder Performance - Closed Won</div>
+        <div class="founder-panel-title closed-title">Target: 1 each / 5 team</div>
+        <div class="founder-panel" id="closedPanel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>Update Numbers</h2>
+
+    <div class="section-title">Current Week - Per Founder</div>
+    <div class="founder-input-header">
+      <span></span>
+      <span>Discovery</span>
+      <span>Closed Won</span>
+    </div>
+    <div class="founder-input-grid"><span>Osama</span><input type="number" id="osama_disc" min="0"><input type="number" id="osama_closed" min="0"></div>
+    <div class="founder-input-grid"><span>Matthew</span><input type="number" id="matthew_disc" min="0"><input type="number" id="matthew_closed" min="0"></div>
+    <div class="founder-input-grid"><span>Adeel</span><input type="number" id="adeel_disc" min="0"><input type="number" id="adeel_closed" min="0"></div>
+    <div class="founder-input-grid"><span>Adam</span><input type="number" id="adam_disc" min="0"><input type="number" id="adam_closed" min="0"></div>
+
+    <div class="section-divider"></div>
+    <div class="section-title">LinkedIn Funnel</div>
+
+    <div class="form-group">
+      <label>LinkedIn Invites Sent</label>
+      <input type="number" id="linkedinInvitesSent" min="0">
+    </div>
+    <div class="form-group">
+      <label>Accepted Connections</label>
+      <input type="number" id="acceptedConnections" min="0">
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="section-title">Revenue & Customers</div>
+
+    <div class="form-group">
+      <label>Current MRR ($)</label>
+      <input type="number" step="0.01" id="currentMRR">
+    </div>
+    <div class="form-group">
+      <label>Total Paying Customers</label>
+      <input type="number" id="totalCustomers">
+    </div>
+    <div class="form-group">
+      <label>Raised Toward Seed ($)</label>
+      <input type="number" step="0.01" id="raisedTowardSeed">
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="section-title">Goals</div>
+
+    <div class="form-group">
+      <label>Weekly Discovery Call Goal (Team)</label>
+      <input type="number" id="goalDiscWeek">
+    </div>
+    <div class="form-group">
+      <label>Weekly Closed Won Goal (Team)</label>
+      <input type="number" id="goalClosedWeek">
+    </div>
+    <div class="form-group">
+      <label>LinkedIn Invites Sent Goal</label>
+      <input type="number" id="goalLinkedinInvites">
+    </div>
+    <div class="form-group">
+      <label>Accepted Connections Goal</label>
+      <input type="number" id="goalAcceptedConnections">
+    </div>
+    <div class="form-group">
+      <label>MRR Goal ($)</label>
+      <input type="number" id="goalMRR">
+    </div>
+    <div class="form-group">
+      <label>Customer Goal</label>
+      <input type="number" id="goalCustomers">
+    </div>
+    <div class="form-group">
+      <label>Seed Round Target ARR ($)</label>
+      <input type="number" id="goalSeed">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'receptive_sales_tracker';
+  const FOUNDERS = ['osama', 'matthew', 'adeel', 'adam'];
+  const FOUNDER_LABELS = { osama: 'Osama', matthew: 'Matt', adeel: 'Adeel', adam: 'Adam' };
+  const DISC_TARGET = 9;
+  const CLOSED_TARGET = 1;
+
+  function getWeekNumber(d) {
+    const start = new Date(d.getFullYear(), 0, 1);
+    return Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7);
+  }
+
+  function getDefaults() {
+    const now = new Date();
+    return {
+      goalDiscWeek: 34,
+      goalClosedWeek: 5,
+      goalMRR: 30000,
+      goalSeed: 360000,
+      goalCustomers: 60,
+      goalLinkedinInvites: 200,
+      goalAcceptedConnections: 80,
+      currentMRR: 916.67,
+      totalCustomers: 5,
+      raisedTowardSeed: 11000,
+      linkedinInvitesSent: 0,
+      acceptedConnections: 0,
+      founders: {
+        osama: { disc: 0, closed: 0 },
+        matthew: { disc: 0, closed: 0 },
+        adeel: { disc: 0, closed: 0 },
+        adam: { disc: 0, closed: 0 }
+      },
+      month: now.getMonth(),
+      year: now.getFullYear(),
+      weekNumber: getWeekNumber(now)
+    };
+  }
+
+  function normalizeData(data) {
+    const defaults = getDefaults();
+    Object.keys(defaults).forEach(key => {
+      if (data[key] === undefined) data[key] = defaults[key];
+    });
+    if (!data.founders) data.founders = defaults.founders;
+    FOUNDERS.forEach(f => {
+      if (!data.founders[f]) data.founders[f] = { disc: 0, closed: 0 };
+      if (data.founders[f].disc === undefined) data.founders[f].disc = 0;
+      if (data.founders[f].closed === undefined) data.founders[f].closed = 0;
+    });
+    return data;
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = normalizeData(JSON.parse(saved));
+      const now = new Date();
+      const currentWeek = getWeekNumber(now);
+      if (data.weekNumber !== currentWeek) {
+        FOUNDERS.forEach(f => { data.founders[f] = { disc: 0, closed: 0 }; });
+        data.linkedinInvitesSent = 0;
+        data.acceptedConnections = 0;
+        data.weekNumber = currentWeek;
+        data.month = now.getMonth();
+        data.year = now.getFullYear();
+        saveData(data);
+      }
+      return data;
+    }
+    return getDefaults();
+  }
+
+  function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+  function getMonthName(m, y) {
+    return new Date(y, m).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  function formatMoney(value) {
+    return '$' + value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatPercent(value, digits = 0) {
+    return value.toFixed(digits) + '%';
+  }
+
+  function setProgress(id, value) {
+    document.getElementById(id).style.width = Math.max(0, Math.min(100, value)) + '%';
+  }
+
+  function buildFounderPanel(panelId, metric, barClass, target) {
+    const data = loadData();
+    const panel = document.getElementById(panelId);
+    panel.innerHTML = '';
+
+    const maxVal = Math.max(target, ...FOUNDERS.map(f => data.founders[f][metric]));
+    const barHeight = 120;
+
+    const line = document.createElement('div');
+    line.className = 'target-line';
+    line.style.bottom = (target / maxVal * barHeight) + 'px';
+    const label = document.createElement('span');
+    label.className = 'target-label';
+    label.textContent = metric === 'disc' ? '9' : '1';
+    label.style.bottom = (target / maxVal * barHeight + 2) + 'px';
+    label.style.position = 'absolute';
+    label.style.right = '0';
+    panel.appendChild(line);
+    panel.appendChild(label);
+
+    FOUNDERS.forEach(f => {
+      const col = document.createElement('div');
+      col.className = 'founder-col';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'founder-bar-wrap';
+
+      const bar = document.createElement('div');
+      bar.className = 'founder-bar ' + barClass;
+      const val = data.founders[f][metric];
+      bar.style.height = Math.max(4, val / maxVal * barHeight) + 'px';
+      bar.setAttribute('data-val', val);
+
+      wrap.appendChild(bar);
+
+      const name = document.createElement('div');
+      name.className = 'founder-name';
+      name.textContent = FOUNDER_LABELS[f];
+
+      const num = document.createElement('div');
+      num.className = 'founder-num';
+      num.style.color = barClass === 'disc-bar' ? '#2C8C99' : '#C44B8B';
+      num.textContent = val;
+
+      col.appendChild(wrap);
+      col.appendChild(name);
+      col.appendChild(num);
+      panel.appendChild(col);
+    });
+  }
+
+  function render() {
+    const data = loadData();
+    document.getElementById('periodLabel').textContent = getMonthName(data.month, data.year) + ' - Week ' + (data.weekNumber || '');
+
+    const totalDisc = FOUNDERS.reduce((s, f) => s + data.founders[f].disc, 0);
+    const totalClosed = FOUNDERS.reduce((s, f) => s + data.founders[f].closed, 0);
+    const raisedTowardSeed = data.raisedTowardSeed || 0;
+    const acv = data.totalCustomers > 0 ? Math.round(data.currentMRR / data.totalCustomers * 100) / 100 : 0;
+
+    document.getElementById('mrrValue').textContent = formatMoney(data.currentMRR);
+    document.getElementById('mrrSub').textContent = `of $${data.goalMRR.toLocaleString()} goal`;
+    const mrrPct = data.goalMRR ? Math.min(100, Math.round(data.currentMRR / data.goalMRR * 100)) : 0;
+    setProgress('mrrProgress', mrrPct);
+    document.getElementById('mrrPercent').textContent = mrrPct + '%';
+
+    document.getElementById('seedValue').textContent = formatMoney(raisedTowardSeed);
+    document.getElementById('seedSub').textContent = `of $${data.goalSeed.toLocaleString()} target`;
+    const seedPct = data.goalSeed ? Math.min(100, Math.round(raisedTowardSeed / data.goalSeed * 100)) : 0;
+    setProgress('seedProgress', seedPct);
+    document.getElementById('seedPercent').textContent = seedPct + '%';
+
+    document.getElementById('custValue').textContent = data.totalCustomers;
+    document.getElementById('custSub').textContent = `of ${data.goalCustomers} target`;
+    const custPct = data.goalCustomers ? Math.min(100, Math.round(data.totalCustomers / data.goalCustomers * 100)) : 0;
+    setProgress('custProgress', custPct);
+    document.getElementById('custPercent').textContent = custPct + '%';
+
+    document.getElementById('acvValue').textContent = formatMoney(acv);
+    document.getElementById('acvSub').textContent = 'target $500/mo';
+    const acvPct = acv > 0 ? Math.min(100, Math.round(acv / 500 * 100)) : 0;
+    setProgress('acvProgress', acvPct);
+    document.getElementById('acvPercent').textContent = acv > 0 ? (acvPct >= 100 ? 'On target' : acvPct + '%') : '--';
+
+    document.getElementById('discWeek').textContent = totalDisc;
+    document.getElementById('discWeekSub').textContent = `of ${data.goalDiscWeek} team goal`;
+    const dwPct = data.goalDiscWeek ? Math.min(100, Math.round(totalDisc / data.goalDiscWeek * 100)) : 0;
+    setProgress('discWeekProgress', dwPct);
+    document.getElementById('discWeekPercent').textContent = dwPct + '%';
+
+    document.getElementById('closedWeek').textContent = totalClosed;
+    document.getElementById('closedWeekSub').textContent = `of ${data.goalClosedWeek} team goal`;
+    const cwPct = data.goalClosedWeek ? Math.min(100, Math.round(totalClosed / data.goalClosedWeek * 100)) : 0;
+    setProgress('closedWeekProgress', cwPct);
+    document.getElementById('closedWeekPercent').textContent = cwPct + '%';
+
+    document.getElementById('linkedinInvitesValue').textContent = data.linkedinInvitesSent;
+    document.getElementById('linkedinInvitesSub').textContent = `of ${data.goalLinkedinInvites} target`;
+    const liPct = data.goalLinkedinInvites ? Math.min(100, Math.round(data.linkedinInvitesSent / data.goalLinkedinInvites * 100)) : 0;
+    setProgress('linkedinInvitesProgress', liPct);
+    document.getElementById('linkedinInvitesPercent').textContent = liPct + '%';
+
+    document.getElementById('acceptedConnectionsValue').textContent = data.acceptedConnections;
+    document.getElementById('acceptedConnectionsSub').textContent = `of ${data.goalAcceptedConnections} target`;
+    const acPct = data.goalAcceptedConnections ? Math.min(100, Math.round(data.acceptedConnections / data.goalAcceptedConnections * 100)) : 0;
+    setProgress('acceptedConnectionsProgress', acPct);
+    document.getElementById('acceptedConnectionsPercent').textContent = acPct + '%';
+
+    const acceptanceRate = data.linkedinInvitesSent > 0 ? (data.acceptedConnections / data.linkedinInvitesSent * 100) : 0;
+    document.getElementById('acceptanceRateValue').textContent = formatPercent(acceptanceRate, acceptanceRate < 10 && acceptanceRate > 0 ? 1 : 0);
+    setProgress('acceptanceRateProgress', acceptanceRate);
+    document.getElementById('acceptanceRatePercent').textContent = formatPercent(acceptanceRate, acceptanceRate < 10 && acceptanceRate > 0 ? 1 : 0);
+
+    const inviteToCloseRate = data.linkedinInvitesSent > 0 ? (totalClosed / data.linkedinInvitesSent * 100) : 0;
+    document.getElementById('inviteToCloseValue').textContent = formatPercent(inviteToCloseRate, inviteToCloseRate < 10 && inviteToCloseRate > 0 ? 1 : 0);
+    setProgress('inviteToCloseProgress', inviteToCloseRate);
+    document.getElementById('inviteToClosePercent').textContent = formatPercent(inviteToCloseRate, inviteToCloseRate < 10 && inviteToCloseRate > 0 ? 1 : 0);
+
+    buildFounderPanel('discPanel', 'disc', 'disc-bar', DISC_TARGET);
+    buildFounderPanel('closedPanel', 'closed', 'closed-bar', CLOSED_TARGET);
+  }
+
+  function openSettings() {
+    const data = loadData();
+    FOUNDERS.forEach(f => {
+      document.getElementById(f + '_disc').value = data.founders[f].disc;
+      document.getElementById(f + '_closed').value = data.founders[f].closed;
+    });
+    document.getElementById('linkedinInvitesSent').value = data.linkedinInvitesSent;
+    document.getElementById('acceptedConnections').value = data.acceptedConnections;
+    document.getElementById('currentMRR').value = data.currentMRR;
+    document.getElementById('totalCustomers').value = data.totalCustomers;
+    document.getElementById('raisedTowardSeed').value = data.raisedTowardSeed || 0;
+    document.getElementById('goalDiscWeek').value = data.goalDiscWeek;
+    document.getElementById('goalClosedWeek').value = data.goalClosedWeek;
+    document.getElementById('goalLinkedinInvites').value = data.goalLinkedinInvites;
+    document.getElementById('goalAcceptedConnections').value = data.goalAcceptedConnections;
+    document.getElementById('goalMRR').value = data.goalMRR;
+    document.getElementById('goalCustomers').value = data.goalCustomers;
+    document.getElementById('goalSeed').value = data.goalSeed;
+    document.getElementById('settingsModal').classList.add('active');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+  }
+
+  function saveSettings() {
+    const data = loadData();
+    FOUNDERS.forEach(f => {
+      data.founders[f].disc = parseInt(document.getElementById(f + '_disc').value) || 0;
+      data.founders[f].closed = parseInt(document.getElementById(f + '_closed').value) || 0;
+    });
+    data.linkedinInvitesSent = parseInt(document.getElementById('linkedinInvitesSent').value) || 0;
+    data.acceptedConnections = parseInt(document.getElementById('acceptedConnections').value) || 0;
+    data.currentMRR = parseFloat(document.getElementById('currentMRR').value) || 0;
+    data.totalCustomers = parseInt(document.getElementById('totalCustomers').value) || 0;
+    data.raisedTowardSeed = parseFloat(document.getElementById('raisedTowardSeed').value) || 0;
+    data.goalDiscWeek = parseInt(document.getElementById('goalDiscWeek').value) || 0;
+    data.goalClosedWeek = parseInt(document.getElementById('goalClosedWeek').value) || 0;
+    data.goalLinkedinInvites = parseInt(document.getElementById('goalLinkedinInvites').value) || 0;
+    data.goalAcceptedConnections = parseInt(document.getElementById('goalAcceptedConnections').value) || 0;
+    data.goalMRR = parseInt(document.getElementById('goalMRR').value) || 0;
+    data.goalCustomers = parseInt(document.getElementById('goalCustomers').value) || 0;
+    data.goalSeed = parseInt(document.getElementById('goalSeed').value) || 0;
+    saveData(data);
+    closeSettings();
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
